@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vistra 3D - Interactive Figurines</title>
+
+  <!-- Core Libraries -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box}
+    body{
+      font-family:sans-serif;
+      background:#0a0a0f;
+      color:#fff;
+      overflow-x:hidden
+    }
+
+    /* Hero Section */
+    .hero{
+      height:100vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      position:relative;
+      background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);
+      overflow:hidden
+    }
+    #hero-canvas{
+      position:absolute;
+      top:0;left:0;width:100%;height:100%;
+      z-index:1
+    }
+    .hero-content{
+      text-align:center;
+      position:relative;
+      z-index:5
+    }
+    .hero h1{
+      font-size:4rem;
+      margin-bottom:1rem;
+      background:linear-gradient(45deg,#fff,#ff6b6b,#4ecdc4);
+      background-clip:text;-webkit-background-clip:text;
+      -webkit-text-fill-color:transparent;
+      animation:float 3s ease-in-out infinite
+    }
+    .hero p{font-size:1.3rem;opacity:.9;margin-bottom:2rem}
+    .cta-button{
+      padding:15px 40px;
+      border:none;
+      border-radius:40px;
+      background:linear-gradient(45deg,#ff6b6b,#4ecdc4);
+      color:white;font-size:1.2rem;
+      cursor:pointer;
+      box-shadow:0 8px 25px rgba(255,107,107,.3);
+      transition:.3s
+    }
+    .cta-button:hover{transform:translateY(-5px)}
+
+    @keyframes float{
+      0%,100%{transform:translateY(0)}
+      50%{transform:translateY(-15px)}
+    }
+
+    /* Gallery */
+    .gallery{
+      padding:100px 50px;
+      background:linear-gradient(180deg,#1a1a2e,#16213e)
+    }
+    .gallery h2{
+      text-align:center;
+      font-size:3rem;
+      background:linear-gradient(45deg,#ff6b6b,#4ecdc4);
+      background-clip:text;-webkit-background-clip:text;
+      -webkit-text-fill-color:transparent;
+      margin-bottom:60px
+    }
+    .grid{
+      display:grid;
+      grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+      gap:30px;
+      max-width:1200px;
+      margin:0 auto
+    }
+    .item{
+      background:rgba(255,255,255,.1);
+      backdrop-filter:blur(10px);
+      border-radius:15px;
+      padding:20px;
+      text-align:center;
+      transition:.3s;
+      cursor:pointer
+    }
+    .item:hover{transform:translateY(-8px) scale(1.05)}
+
+    /* Footer */
+    footer{
+      text-align:center;
+      padding:60px 20px;
+      background:linear-gradient(45deg,#1e3c72,#2a5298)
+    }
+    footer h3{font-size:2rem;margin-bottom:20px}
+  </style>
+</head>
+<body>
+  <!-- HERO -->
+  <section class="hero">
+    <canvas id="hero-canvas"></canvas>
+    <div class="hero-content">
+      <h1>Welcome to Vistra 3D</h1>
+      <p>Create stunning interactive 3D figurines online</p>
+      <button class="cta-button" onclick="alert('Upload coming soon!')">Start Creating</button>
+    </div>
+  </section>
+
+  <!-- GALLERY -->
+  <section class="gallery">
+    <h2>Featured Creations</h2>
+    <div class="grid" id="gallery">
+      <!-- Items injected via JS -->
+    </div>
+  </section>
+
+  <footer>
+    <h3>Vistra 3D</h3>
+    <p>© 2025 Vistra Labs. All rights reserved.</p>
+  </footer>
+
+  <script>
+    gsap.registerPlugin(ScrollTrigger);
+
+    /* --- HERO THREE.JS FIGURE --- */
+    let scene = new THREE.Scene();
+    let camera = new THREE.PerspectiveCamera(75,window.innerWidth/window.innerHeight,0.1,1000);
+    let renderer = new THREE.WebGLRenderer({canvas:document.getElementById('hero-canvas'),alpha:true});
+    renderer.setSize(window.innerWidth,window.innerHeight);
+    camera.position.z=5;
+
+    const body = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.5,0.8,2,8),
+      new THREE.MeshStandardMaterial({color:0x4ecdc4,metalness:.3,roughness:.2})
+    );
+    const head = new THREE.Mesh(
+      new THREE.SphereGeometry(0.6,16,16),
+      new THREE.MeshStandardMaterial({color:0xff6b6b,metalness:.3,roughness:.2})
+    );
+    head.position.y=1.8;
+    let figure = new THREE.Group();
+    figure.add(body); figure.add(head);
+    scene.add(figure);
+
+    const light = new THREE.DirectionalLight(0xffffff,1);
+    light.position.set(2,2,2);
+    scene.add(light);
+    scene.add(new THREE.AmbientLight(0x404040,.6));
+
+    function animate(){
+      requestAnimationFrame(animate);
+      figure.rotation.y+=0.01;
+      renderer.render(scene,camera);
+    }
+    animate();
+
+    /* --- GALLERY ITEMS --- */
+    const gallery = document.getElementById('gallery');
+    const items = [
+      "Pose Model","Battle Armor","Dance Spin","Graduation Cap","Adventure Gear","Galaxy Suit"
+    ];
+    items.forEach(name=>{
+      const div = document.createElement('div');
+      div.className='item';
+      div.innerHTML=`<canvas width="250" height="200"></canvas><h4>${name}</h4>`;
+      gallery.appendChild(div);
+
+      const canvas = div.querySelector('canvas');
+      const s = new THREE.Scene();
+      const c = new THREE.PerspectiveCamera(75,250/200,0.1,1000);
+      const r = new THREE.WebGLRenderer({canvas,alpha:true});
+      r.setSize(250,200);
+      const cube = new THREE.Mesh(
+        new THREE.BoxGeometry(1,1.5,0.5),
+        new THREE.MeshStandardMaterial({color: new THREE.Color().setHSL(Math.random(),.7,.6)})
+      );
+      s.add(cube);
+      s.add(new THREE.DirectionalLight(0xffffff,1));
+      s.add(new THREE.AmbientLight(0x404040,.5));
+      c.position.z=3;
+      function spin(){
+        cube.rotation.y+=0.01;
+        r.render(s,c);
+        requestAnimationFrame(spin);
+      } spin();
+    });
+  </script>
+</body>
+</html>
